@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free Fire Sensitivity Generator</title>
+<meta name="claude:search" content="A dark neon gaming tool that suggests Free Fire sensitivity, fire button size, display setting and drag technique from phone details and play style. Also called an FF sensi generator.">
+<style>
+:root{color-scheme:dark;--bg:#0c0a1d;--panel:#17132f;--line:#38306b;--text:#f2f0ff;--dim:#a9a3d1;--hot:#ff2e88;--aim:#22f0d5;--warn:#ffc93c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+h1{font:italic 900 clamp(30px,9vw,54px)/1.05 system-ui,sans-serif;text-shadow:0 0 18px var(--hot)}
+h2{font-size:19px;margin:18px 0 8px;color:var(--aim)}
+h2:first-child{margin-top:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:4px 22px;padding:16px}
+form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:grid;gap:4px;color:var(--dim)}
+input,select,button{font:inherit;width:100%;padding:11px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer;font-weight:700}
+.full{grid-column:1/-1}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.styles button[aria-pressed=true]{border-color:var(--aim);box-shadow:0 0 14px var(--aim);color:var(--aim)}
+.go{background:var(--hot);border:0;color:#12000a;font-size:20px;box-shadow:0 0 22px #ff2e8877}
+:focus-visible{outline:2px solid var(--aim);outline-offset:2px}
+.row{display:grid;grid-template-columns:100px 1fr 36px;gap:10px;align-items:center;margin:7px 0}
+.bar{height:9px;background:var(--bg);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--aim),var(--hot))}
+.big{font-size:30px;font-weight:900;color:var(--hot)}
+.hud{position:relative;aspect-ratio:16/9;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.hud span{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--aim);border-radius:50%;display:grid;place-items:center;font-size:10px;aspect-ratio:1}
+.hud .fire{border-color:var(--hot);box-shadow:0 0 12px var(--hot)}
+.warn{border-left:4px solid var(--warn);padding:6px 10px;color:var(--warn);margin-top:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:8px;margin:8px 0}
+.item button:first-child{text-align:left;font-weight:400}
+.item button:last-child{width:auto}
+small,#msg{color:var(--dim)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Free Fire Sensitivity Generator</h1><p>अपने फ़ोन और प्ले-स्टाइल के हिसाब से सेटिंग पाएँ।</p></header>
+
+<section>
+<form id="f">
+<label>UID (8–12 अंक)<input id="uid" inputmode="numeric" pattern="[0-9]{8,12}" required></label>
+<label>फ़ोन ब्रांड<select id="brand"><option>Redmi / Xiaomi</option><option>Realme</option><option>Samsung</option><option>Poco</option><option>Vivo</option><option>Oppo</option><option>iQOO</option><option>OnePlus</option><option>Infinix</option><option>Tecno</option><option>Motorola</option><option>iPhone</option><option>अन्य</option></select></label>
+<label>मॉडल<input id="model" placeholder="जैसे Note 12" maxlength="40" required></label>
+<label>RAM<select id="ram"><option value="2">2 GB</option><option value="3">3 GB</option><option value="4" selected>4 GB</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="12">12 GB+</option></select></label>
+<label>स्क्रीन साइज़<select id="screen"><option value="s">6.4" से छोटी</option><option value="m" selected>6.4" से 6.6"</option><option value="l">6.7" या बड़ी</option></select></label>
+<div class="styles full" role="group" aria-label="प्ले-स्टाइल">
+<button type="button" data-style="tap" aria-pressed="true">One-Tap Headshot</button>
+<button type="button" data-style="spray" aria-pressed="false">Spray</button>
+</div>
+<button class="go full">Generate</button>
+</form>
+</section>
+
+<section id="out" hidden>
+<h2 id="title"></h2>
+<div id="bars"></div>
+<h2>फ़ायर बटन</h2>
+<div class="big" id="size"></div>
+<p id="pos"></p>
+<div class="hud" id="hud"></div>
+<h2>DPI और टच सेटिंग</h2>
+<p id="dpi"></p>
+<p class="warn" id="warn"></p>
+<p id="touch"></p>
+<h2>हेडशॉट और ड्रैग टिप</h2>
+<p id="tip"></p>
+<h2></h2>
+<button id="copy">Copy All</button>
+<p id="msg" role="status"></p>
+<small>ये अनुमानित शुरुआती सेटिंग हैं, गारंटी नहीं। ट्रेनिंग ग्राउंड में टेस्ट करके 5–10 अंक घटाएँ-बढ़ाएँ।</small>
+</section>
+
+<section>
+<h2>पिछली सर्च</h2>
+<div id="hist"></div>
+<button id="clear">हिस्ट्री मिटाएँ</button>
+</section>
+<small>अनौपचारिक फ़ैन टूल, Garena से कोई संबंध नहीं। डेटा सिर्फ़ आपके ब्राउज़र में रहता है।</small>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), KEY='ffsens2';
+const NAMES=['General','Red Dot','2x Scope','4x Scope','Sniper Scope','Free Look'];
+let style='tap', current=null, memory=[];
+const styleName=s=>s==='tap'?'One-Tap':'Spray';
+const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return memory}};
+const save=h=>{memory=h;try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}};
+
+function build(d){
+  const seed=hash([d.uid,d.brand,d.model.toLowerCase(),d.screen].join('|'));
+  const pick=(lo,hi,n)=>lo+((seed>>>n)%(hi-lo+1));
+  const tap=d.style==='tap';
+  // General रेंज RAM के हिसाब से: [One-Tap], [Spray]
+  const range=d.ram<=4?[[193,200],[185,192]]:d.ram<=6?[[184,190],[178,183]]:[[175,185],[165,174]];
+  const g=pick(...range[tap?0:1],0);
+  const j=n=>(seed>>>n)%5-2;
+  const vals=tap
+    ?[g,g-8+j(3),g-17+j(6),g-27+j(9),pick(75,95,12),pick(140,165,15)]
+    :[g,g-18+j(3),g-30+j(6),g-44+j(9),pick(55,72,12),pick(130,150,15)];
+  const [lo,hi]=tap?[42,48]:[50,55];
+  const shift={s:2,m:0,l:-2}[d.screen];
+  const size=Math.max(lo,Math.min(hi,Math.round((lo+hi)/2)+shift+(d.ram<=4?1:0)));
+  return {vals:vals.map(v=>Math.min(200,v)),size};
+}
+
+function info(d){
+  const tap=d.style==='tap', ios=d.brand==='iPhone', big=d.screen==='l';
+  const dpi=ios?'iPhone में DPI बदलने का विकल्प नहीं होता।'
+    :`सुझाव: ${d.ram<=4?'411–480':d.ram<=6?'480–520':'480–560'}। यह Developer options की "Smallest width" वैल्यू है। 600 से ऊपर न जाएँ।`;
+  const warn=ios?'किसी थर्ड-पार्टी DPI ऐप या प्रोफ़ाइल को इंस्टॉल न करें।'
+    :'अपने रिस्क पर बदलें। बहुत ज़्यादा DPI से फ़ोन हैंग या रीस्टार्ट हो सकता है और स्क्रीन बिगड़ सकती है। पहले पुरानी वैल्यू नोट करें।';
+  const touch=ios?'टच: Settings → Accessibility → Touch की डिफ़ॉल्ट सेटिंग से शुरू करें।'
+    :'टच: Pointer speed (अगर फ़ोन में हो) बीच से थोड़ा ऊपर रखें और गेम के समय बैकग्राउंड ऐप बंद करें।';
+  const tip=!tap?'Spray: पहली गोलियों पर क्रॉसहेयर को छाती से सिर की ओर हल्का ऊपर खींचें, फिर उँगली स्थिर रखकर टारगेट के साथ चलाएँ।'
+    :big||d.ram>=8?'Rotation Drag: फ़ायर बटन से हल्का आधा गोल (J आकार) बनाते हुए ऊपर खींचें।'
+    :'Straight Drag: क्रॉसहेयर दुश्मन की छाती पर रखें और फ़ायर बटन को तेज़ी से सीधा ऊपर खींचें।';
+  const pos=`नीचे से लगभग ${tap?34:40}% ऊपर, दाएँ किनारे से ${big?22:18}% अंदर।${tap?' ऊपर खींचने की जगह खाली रखें।':' बाएँ ऊपर दूसरा फ़ायर बटन रखें।'}`;
+  return {dpi,warn,touch,tip,pos};
+}
+
+const heading=d=>`${d.brand} ${d.model}, ${d.ram} GB, ${styleName(d.style)}`;
+
+function asText(d){
+  const r=build(d), x=info(d);
+  return [`UID: ${d.uid}`,heading(d),...r.vals.map((v,i)=>`${NAMES[i]}: ${v}`),`फ़ायर बटन: ${r.size}%`,x.pos,`DPI: ${x.dpi}`,x.warn,x.touch,x.tip].join('\n');
+}
+
+function show(d){
+  current=d;
+  const r=build(d), x=info(d), tap=d.style==='tap', big=d.screen==='l';
+  $('out').hidden=false;
+  $('msg').textContent='';
+  $('title').textContent=heading(d);
+  $('bars').innerHTML=r.vals.map((v,i)=>`<div class="row"><span>${NAMES[i]}</span><div class="bar"><i style="width:${v/2}%"></i></div><b>${v}</b></div>`).join('');
+  $('size').textContent=r.size+'%';
+  for(const k in x)$(k).textContent=x[k];
+  const b=[['Move',17,70,18],['Fire',100-(big?22:18),100-(tap?34:40),r.size/3,'fire'],['Scope',91,35,10],['Jump',92,76,10],['Sit',80,88,10],['Gloo',65,85,10]];
+  if(!tap)b.push(['Fire 2',10,22,12,'fire']);
+  $('hud').innerHTML=b.map(([n,l,t,w,c])=>`<span class="${c||''}" style="left:${l}%;top:${t}%;width:${w}%">${n}</span>`).join('');
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+
+async function copy(text){
+  let ok=true;
+  try{await navigator.clipboard.writeText(text)}catch(e){
+    const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();
+    ok=document.execCommand('copy');t.remove();
+  }
+  return ok;
+}
+
+function button(label,action){
+  const b=document.createElement('button');
+  b.textContent=label;b.onclick=()=>action(b);return b;
+}
+
+function renderHistory(){
+  const h=load();
+  $('hist').replaceChildren(...h.map(d=>{
+    const row=document.createElement('div');row.className='item';
+    row.append(button(`${heading(d)}, UID ${d.uid}`,()=>show(d)),
+      button('Copy All',async b=>{b.textContent=await copy(asText(d))?'कॉपी हुआ':'नहीं हुआ'}));
+    return row;
+  }));
+  if(!h.length)$('hist').textContent='अभी कुछ नहीं है। ऊपर Generate दबाएँ।';
+}
+
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{
+  style=b.dataset.style;
+  document.querySelectorAll('[data-style]').forEach(o=>o.setAttribute('aria-pressed',o===b));
+});
+
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const d={uid:$('uid').value,brand:$('brand').value,model:$('model').value.trim(),ram:+$('ram').value,screen:$('screen').value,style};
+  if(!d.model){$('model').focus();return}
+  show(d);
+  const key=JSON.stringify(d);
+  save([d,...load().filter(o=>JSON.stringify(o)!==key)].slice(0,10));
+  renderHistory();
+};
+$('copy').onclick=async()=>{$('msg').textContent=await copy(asText(current))?'सारी सेटिंग कॉपी हो गई।':'कॉपी नहीं हुई, वैल्यू हाथ से नोट करें।'};
+$('clear').onclick=()=>{save([]);renderHistory()};
+renderHistory();
+</script>
+</body>
+</html>
